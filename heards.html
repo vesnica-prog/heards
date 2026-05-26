@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Warp Test</title>
+
+    <style>
+      body {
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: black;
+        overflow: hidden;
+      }
+
+      /* HERO */
+      #hero {
+        z-index: 2;
+      }
+
+      button {
+        padding: 12px 20px;
+        border: none;
+        border-radius: 20px;
+        background: cyan;
+        cursor: pointer;
+        font-weight: bold;
+      }
+
+      /* WARP */
+      .warp {
+        position: fixed;
+        inset: 0;
+        background: radial-gradient(circle, cyan, transparent);
+        transform: scale(0);
+        opacity: 0;
+        transition: 1s;
+      }
+
+      .warp.active {
+        transform: scale(6);
+        opacity: 1;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div id="hero">
+      <button onclick="warpDrive()">TEST WARP</button>
+    </div>
+
+    <div id="warp" class="warp"></div>
+
+    <script>
+      function warpSound() {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+
+        o.type = "sawtooth";
+        o.frequency.setValueAtTime(200, ctx.currentTime);
+        o.frequency.exponentialRampToValueAtTime(1200, ctx.currentTime + 1);
+
+        g.gain.setValueAtTime(0.3, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1);
+
+        o.connect(g);
+        g.connect(ctx.destination);
+
+        o.start();
+        o.stop(ctx.currentTime + 1);
+      }
+
+      function warpDrive() {
+        warpSound();
+
+        const warp = document.getElementById("warp");
+        warp.classList.add("active");
+      }
+    </script>
+  </body>
+</html>
